@@ -1,0 +1,22 @@
+Create APEX Process – GET_EMP_NAMES_BY_JOB
+Process Type: Ajax Callback
+                
+STEP4 : Declare the PL/SQL process:
+DECLARE
+  l_names VARCHAR2(4000);
+BEGIN
+  SELECT LISTAGG(e_name, ', ') WITHIN GROUP (ORDER BY e_name)
+  INTO l_names
+  FROM test_s
+  WHERE job = apex_application.g_x01;
+
+  apex_json.open_object;
+  apex_json.write('names', NVL(l_names, 'No Employees Found'));
+  apex_json.close_object;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    apex_json.open_object;
+    apex_json.write('names', 'No Employees Found');
+    apex_json.close_object;
+END;
